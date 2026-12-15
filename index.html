@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f45b2a">
+<meta name="description" content="Tu Repartidor: comida, mercado, farmacia y envíos en Caracas.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Tu Repartidor</title>
+<style>
+:root{--orange:#f45b2a;--ink:#17231d;--muted:#758078;--line:#eee8e3;--cream:#fffaf7;--green:#27734c}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+header{padding:18px 18px 12px;display:flex;justify-content:space-between;align-items:center;background:#fff;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+.brand{font-weight:900;font-size:19px;letter-spacing:-.6px}.brand span{color:var(--orange)}.location{font-size:12px;color:var(--muted);margin-top:4px}
+.iconbtn{border:0;background:#fff1e9;border-radius:14px;padding:11px;font-size:20px}
+main{max-width:680px;margin:auto;padding:16px 16px 100px}
+.hero{background:linear-gradient(120deg,#ff7846,#e94c20);border-radius:24px;padding:22px;color:white;display:flex;align-items:center;justify-content:space-between;min-height:160px}
+.hero h1{font-size:25px;line-height:1.08;margin:0 0 8px;max-width:230px}.hero p{font-size:13px;margin:0 0 15px;opacity:.95}.hero .emoji{font-size:65px}
+.pill{display:inline-block;background:white;color:var(--orange);border-radius:30px;padding:9px 14px;font-weight:800;font-size:12px}
+.search{display:flex;gap:9px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;margin:18px 0}
+.search input{border:0;outline:0;flex:1;font-size:15px;min-width:0}
+h2{font-size:18px;margin:22px 0 12px}
+.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.cat{border:1px solid var(--line);background:#fff;border-radius:16px;padding:13px 5px;text-align:center;font-size:12px;font-weight:750}
+.cat b{display:block;font-size:27px;margin-bottom:6px}
+.cat.active{border:1.5px solid var(--orange);background:#fff1e9;color:var(--orange)}
+.sectionrow{display:flex;align-items:center;justify-content:space-between}
+.sectionrow button{border:0;background:none;color:var(--orange);font-weight:800}
+.store{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;margin:10px 0;align-items:center}
+.storeemoji{width:66px;height:66px;border-radius:15px;background:#fff1e9;display:grid;place-items:center;font-size:34px;flex-shrink:0}
+.storeinfo{flex:1;min-width:0}.storeinfo strong{display:block;font-size:14px}.storeinfo small{display:block;color:var(--muted);font-size:11px;margin:4px 0}
+.meta{font-size:11px;font-weight:700}.add{border:0;background:none;color:var(--orange);font-size:27px}
+.join{background:#eff6f0;border-radius:17px;padding:16px;margin-top:18px;font-size:13px}.join strong{display:block;margin-bottom:4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:4}
+nav button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:700;display:grid;gap:3px;justify-items:center}nav button span{font-size:20px}nav button.active{color:var(--orange)}
+.notice{font-size:11px;color:var(--muted);line-height:1.45;margin:18px 2px}
+.overlay{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:8}.sheet{background:#fff;border-radius:22px 22px 0 0;padding:24px;width:100%;max-width:680px;margin:auto}.sheet button.primary,.primary{width:100%;background:var(--orange);color:white;border:0;border-radius:13px;padding:14px;font-weight:800;margin-top:14px}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:21px;margin:10px}
+@media(min-width:600px){main{padding-top:24px}.hero{padding:30px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">TU <span>REPARTIDOR</span></div><div class="location">📍 Caracas, Venezuela</div></div>
+ <button class="iconbtn" aria-label="Carrito" onclick="showCart()">🛍️ <span id="cartNum">0</span></button>
+</header>
+<main id="app">
+ <section class="hero"><div><h1>¡Lo que necesitas, hasta tu puerta!</h1><p>Comida, mercado y mucho más en Caracas.</p><span class="pill">Pide ahora →</span></div><div class="emoji">🛵</div></section>
+ <div class="search">🔎 <input id="search" placeholder="¿Qué estás buscando?" oninput="renderStores()"></div>
+ <h2>Explora categorías</h2>
+ <div class="categories" id="categories"></div>
+ <div class="sectionrow"><h2 id="storeHeading">Cerca de ti</h2><button onclick="selectCategory('Todo')">Ver todos</button></div>
+ <div id="stores"></div>
+ <div class="join"><strong>🏪 ¿Tienes un negocio?</strong>Próximamente podrás registrar tu restaurante o comercio en Tu Repartidor.</div>
+ <p class="notice">Versión de demostración. Los comercios y precios son ejemplos; todavía no se procesan pedidos ni pagos reales.</p>
+</main>
+<nav>
+ <button class="active" onclick="goTab('Inicio',this)"><span>⌂</span>Inicio</button>
+ <button onclick="goTab('Pedidos',this)"><span>▤</span>Pedidos</button>
+ <button onclick="goTab('Perfil',this)"><span>♙</span>Perfil</button>
+</nav>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeCart()"><div class="sheet"><h2>Tu carrito</h2><p id="cartText">Todavía no has añadido productos.</p><button class="primary" onclick="closeCart()">Seguir explorando</button></div></div>
+<script>
+const data=[
+ {name:'Arepera La Caracas',desc:'Arepas · Criolla · Desayunos',time:'25–35 min',rating:'4.8',emoji:'🥙',price:'Desde $2.50',cat:'Comida'},
+ {name:'Mercado Express',desc:'Frutas · Bebidas · Despensa',time:'30–45 min',rating:'4.7',emoji:'🛒',price:'Desde $1.50',cat:'Mercado'},
+ {name:'Farmacia Salud',desc:'Cuidado personal · Farmacia',time:'20–35 min',rating:'4.9',emoji:'💊',price:'Desde $2.00',cat:'Farmacia'},
+ {name:'Pizza del Barrio',desc:'Pizza · Pastas · Combos',time:'25–40 min',rating:'4.6',emoji:'🍕',price:'Desde $3.00',cat:'Comida'},
+ {name:'Mensajería Caracas',desc:'Documentos · Paquetes',time:'Según distancia',rating:'—',emoji:'📦',price:'Cotización',cat:'Envíos'}
+];
+const cats=[['Todo','✨'],['Comida','🍔'],['Mercado','🛒'],['Farmacia','💊'],['Envíos','📦']];
+let selected='Todo',cart=0,tab='Inicio';
+function renderCats(){document.getElementById('categories').innerHTML=cats.map(([n,e])=>`<button class="cat ${selected===n?'active':''}" onclick="selectCategory('${n}')"><b>${e}</b>${n}</button>`).join('')}
+function renderStores(){let q=(document.getElementById('search')?.value||'').toLowerCase();let rows=data.filter(x=>(selected==='Todo'||x.cat===selected)&&(`${x.name} ${x.desc}`.toLowerCase().includes(q)));document.getElementById('storeHeading').textContent=selected==='Todo'?'Cerca de ti':selected;document.getElementById('stores').innerHTML=rows.length?rows.map((s)=>`<article class="store"><div class="storeemoji">${s.emoji}</div><div class="storeinfo"><strong>${s.name}</strong><small>${s.desc}</small><div class="meta">⭐ ${s.rating} · ${s.time}　<span style="color:var(--orange)">${s.price}</span></div></div><button class="add" onclick="addCart()" aria-label="Añadir">⊕</button></article>`).join(''):'<div class="empty">No encontramos resultados.</div>'}
+function selectCategory(c){selected=c;renderCats();renderStores()}
+function addCart(){cart++;document.getElementById('cartNum').textContent=cart}
+function showCart(){document.getElementById('cartText').textContent=cart?`Has añadido ${cart} artículo(s) de demostración.`:'Todavía no has añadido productos.';document.getElementById('overlay').style.display='flex'}
+function closeCart(){document.getElementById('overlay').style.display='none'}
+function goTab(t,el){if(t==='Inicio'){location.reload();return}document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));el.classList.add('active');document.getElementById('app').innerHTML=`<div class="empty"><div style="font-size:45px">${t==='Pedidos'?'🧾':'👤'}</div><b>${t}</b>${t==='Pedidos'?'Aquí aparecerán tus pedidos cuando conectemos el sistema real.':'Tu perfil y tus direcciones estarán disponibles en la siguiente versión.'}<p><button class="primary" onclick="location.reload()">Volver al inicio</button></p></div>`}
+renderCats();renderStores();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>
